@@ -16,6 +16,8 @@
       --card-bg: #ffffff;
       --accent-green: #06d6a0;
       --accent-green-dark: #05b587;
+      --accent-soft-red: #ffe5ec;
+      --accent-soft-red-text: #a4133c;
     }
 
     * {
@@ -237,7 +239,7 @@
 
     .actions {
       display: flex;
-      gap: 12px;
+      gap: 10px;
       justify-content: center;
       flex-wrap: wrap;
       margin-bottom: 14px;
@@ -245,9 +247,9 @@
 
     .btn {
       border: none;
-      padding: 12px 20px;
+      padding: 12px 18px;
       border-radius: 999px;
-      font-size: 0.95rem;
+      font-size: 0.92rem;
       font-weight: 600;
       cursor: pointer;
       transition: transform 0.15s ease, background-color 0.2s ease;
@@ -274,6 +276,15 @@
 
     .btn-alt:hover {
       background: #e2e6f0;
+    }
+
+    .btn-no {
+      background: var(--accent-soft-red);
+      color: var(--accent-soft-red-text);
+    }
+
+    .btn-no:hover {
+      background: #ffccd5;
     }
 
     .reply-box {
@@ -315,12 +326,13 @@
       <span class="badge">Invitación especial</span>
       <h2 class="invite-title">¿Salimos a comer algo rico juntos?</h2>
       <p class="invite-detail">
-        Hoy la comida la pago yo podemos ir a comer hamburguesa, perros o sushi lo que se te antoje.
+       Hoy la comida la pago yo podemos ir a comer hamburguesa, perros o sushi lo que se te antoje.
       </p>
 
       <div class="actions">
         <button id="yes-btn" class="btn btn-yes" type="button">¡Sí, vamos!</button>
         <button id="alt-btn" class="btn btn-alt" type="button">Elegir otro plan</button>
+        <button id="no-btn" class="btn btn-no" type="button">Rechazar invitación</button>
       </div>
 
       <p id="reply-box" class="reply-box"></p>
@@ -332,10 +344,11 @@
     // Reemplaza este número con el tuyo (código de país + número, sin signos ni espacios)
     const TU_TELEFONO_WHATSAPP = "584120000000";
     const MENSAJE_ACEPTACION = "¡Hola! Abrí el regalo y acepto la invitación a salir a comer.";
+    const MENSAJE_RECHAZO = "¡Hola! Abrí el regalo, esta vez no podré ir a comer, ¡gracias por la invitación!";
 
     const otrosPlanes = [
       "¿Qué te parece una pizza o unos helados? Tú mandas en el menú.",
-      "O un trakiteo ¿Qué prefieres?",
+      "O un trakiteo. ¿Qué prefieres?",
       "Dime qué día te acomoda mejor y armamos el plan."
     ];
 
@@ -343,6 +356,7 @@
     const messageCard = document.getElementById("message-card");
     const yesBtn = document.getElementById("yes-btn");
     const altBtn = document.getElementById("alt-btn");
+    const noBtn = document.getElementById("no-btn");
     const replyBox = document.getElementById("reply-box");
     const resetBtn = document.getElementById("reset-btn");
     const canvas = document.getElementById("confetti-canvas");
@@ -437,16 +451,24 @@
       }, 180);
     }
 
-    function enviarConfirmacionWhatsApp() {
-      replyBox.textContent = "¡Listo! Abriendo el mensaje de confirmación...";
-      lanzarConfeti();
-
-      const textoCodificado = encodeURIComponent(MENSAJE_ACEPTACION);
-      const urlWhatsApp = `https://wa.me/${584120783657}?text=${textoCodificado}`;
+    function abrirWhatsAppConMensaje(texto) {
+      const textoCodificado = encodeURIComponent(texto);
+      const urlWhatsApp = `https://wa.me/${TU_TELEFONO_WHATSAPP}?text=${textoCodificado}`;
 
       setTimeout(() => {
         window.open(urlWhatsApp, "_blank", "noopener,noreferrer");
       }, 500);
+    }
+
+    function enviarConfirmacionWhatsApp() {
+      replyBox.textContent = "¡Listo! Abriendo el mensaje de confirmación...";
+      lanzarConfeti();
+      abrirWhatsAppConMensaje(MENSAJE_ACEPTACION);
+    }
+
+    function enviarRechazoWhatsApp() {
+      replyBox.textContent = "¡Entendido! Abriendo WhatsApp para avisar...";
+      abrirWhatsAppConMensaje(MENSAJE_RECHAZO);
     }
 
     yesBtn.addEventListener("click", enviarConfirmacionWhatsApp);
@@ -455,6 +477,8 @@
       replyBox.textContent = otrosPlanes[altIndex % otrosPlanes.length];
       altIndex++;
     });
+
+    noBtn.addEventListener("click", enviarRechazoWhatsApp);
 
     giftBtn.addEventListener("click", abrirRegalo);
     resetBtn.addEventListener("click", cerrarRegalo);
